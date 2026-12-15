@@ -1,0 +1,44 @@
+
+1.    Llama 类 7B 、FP16 、S=2048 、B=4
+python ex1_vram_estimator.py --params-b 7 --layers 32 --heads 32 --head-dim 128 \
+--w-precision fp16 --kv-precision fp16 --seq-len 2048 --batch 4
+2.    对比 KV 用BF16、权重 INT4（权重量化 + 高精度KV）
+python ex1_vram_estimator.py --params-b 7 --layers 32 --heads 32 --head-dim 128 \ --w-precision int4 --kv-precision bf16 --seq-len 4096 --batch 8
+3.    直接用 hidden_size（不写 heads/head_dim）
+python ex1_vram_estimator.py --params-b 13 --layers 40 --hidden-size 5120 \            --w-precision fp16 --kv-precision fp16 --seq-len 8192 --batch 2
+
+
+python -m vllm.entrypoints.openai.api_server  --model ../models/Qwen1.5-1.8B-Chat --served-model-name qwen-mini-chat   --port 8000 --tensor-parallel-size 1 --max-num-batched-tokens 32768
+
+curl http://localhost:8000/v1/completions -H "Content-Type: application/json" -d '{
+"model": "qwen-mini-chat",
+"prompt":"介绍一下大模型显存优化。",
+"max_tokens": 512,
+"temperature": 0.7
+}'
+
+python ex3_inference.py --model ../models/Qwen1.5-1.8B-Chat --dtype bf16
+
+python ex4_vllm_lab.py
+
+ex5的运行方式
+第一步：启动vllm:
+python -m vllm.entrypoints.openai.api_server  --model ../models/Qwen1.5-1.8B-Chat --served-model-name qwen-mini-chat   --port 8000 --tensor-parallel-size 1 --max-num-batched-tokens 32768
+
+第二步：安装locust：  pip install locust
+
+第三步：运行代码：
+单机压测（最常用）：locust -f locustfile_vllm.py --host http://localhost:8000
+
+分布式压测（高并发场景，避免压测端成为瓶颈）：
+# 1台master（负责汇总统计）
+locust -f locustfile_vllm.py --master --host http://:8000
+
+# N台worker（实际发压，可在多台机器上启动）
+locust -f locustfile_vllm.py --worker --master-host 
+
+第四步：查看结果
+运行代码后在浏览器访问 ‌http://localhost:8089‌，在UI里输入：
+1、并发用户数（Number of users）：从低到高加，比如先填10，稳定后再升20/50
+2、爬升速率（Ramp up）：每秒加1-2个用户，避免瞬间打满服务
+3、Host：自动填了vLLM地址，确认即可

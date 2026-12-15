@@ -1,0 +1,20 @@
+0
+
+pip install torchtext==0.6.0 rouge-score evaluate bert-score moverscore  pyemd
+pip install git+https://github.com/lucadiliello/bleurt-pytorch.git
+import nltk
+nltk.download('punkt_tab')
+
+3
+export HF_ENDPOINT=https://hf-mirror.com
+pip install datasets evaluate scikit-learn tabulate sacrebleu rouge score
+python ex3_llm_metrics_suite_cli_table.py --pred ex3_predictions.txt --ref ex3_references.txt --lang zh
+
+4
+pip install transformers accelerate torch tqdm
+
+
+5
+ pip install faiss-gpu==1.7.2 sentence_transformers==5.0.0
+
+

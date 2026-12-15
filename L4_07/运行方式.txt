@@ -1,0 +1,33 @@
+bitsandbytes在MOOPASS的rocm下的安装
+git clone --recurse-submodules https://github.com/bitsandbytes-foundation/bitsandbytes.git
+cd bitsandbytes
+
+# 清理之前的构建（如果有）
+rm -rf build
+
+# 配置 CMake
+# COMPUTE_BACKEND=hip 是关键，告诉编译器使用 HIP 后端
+# BNB_ROCM_ARCH 指定你的显卡架构
+
+cmake -DCOMPUTE_BACKEND=hip -DBNB_ROCM_ARCH="gfx928" -S .
+#通过rocminfo | grep "Name"来查看gfx928
+
+# 编译
+make -j$(nproc)
+
+# 安装
+pip install .
+
+
+
+
+
+python ex1_qat_train.py --model_path "../models/Qwen1.5-1.8B-Chat" --output_dir "../models/Qwen1.5-1.8B-Chat-QAT-demo" --epochs 1 --lr 2e-5 --batch_size 1
+
+python ex2_qlora_finetune.py --model_name_or_path    ../models/Qwen1.5-1.8B-Chat --output_dir ./qlora-output --epochs 1 --batch_size 1 --lr 2e-4 --max_length 512
+
+
+python ex3_qkd_distillation_fp16.py --teacher_path    ../models/Qwen1.5-1.8B-Chat --student_path    ../models/Qwen1.5-1.8B-Chat --output_dir    ../models/Qwen1.5-1.8B-Chat-QKD --epochs 2 --batch_size 1 --lr 1e-4 --alpha 1.0 --beta 1.0 --temperature 2.0
+
+
+python ex4_joint_qat_qlora_train_fp16.py  --model_name_or_path   ../models/Qwen1.5-1.8B-Chat  --output_dir   ../models/Qwen1.5-1.8B-Chat-JOINT-FP16  --epochs 1 --batch_size 1  --lr 2e-4  --max_length 512  --qat_targets attn,ffn

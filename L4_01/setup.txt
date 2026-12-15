@@ -1,0 +1,48 @@
+
+
+
+# yiyaoli@hotmail.com, yiyaoli, yiyaoli123@
+
+pip install modelscope
+
+modelscope download --model qwen/Qwen1.5-1.8B --local_dir ./models/qwen/Qwen1.5-1.8B
+
+modelscope download --model qwen/Qwen1.5-1.8B-Chat --local_dir ./models/qwen/Qwen1.5-1.8B-Chat
+
+#mv config.json ./qwen/Qwen1.5-1.8B
+
+pip install torch transformers accelerate datasets peft
+
+
+
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+prometheus-fastapi-instrumentator 7.1.0 requires starlette<1.0.0,>=0.30.0, but you have starlette 1.7.0 which is incompatible.
+tokenizers 0.20.3 requires huggingface-hub<1.0,>=0.16.4, but you have huggingface-hub 2.2.0 which is incompatible.
+transformers 4.45.0 requires huggingface-hub<1.0,>=0.23.2, but you have huggingface-hub 2.2.0 which is incompatible.
+
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires starlette<2.0,>=1.0.1, but you have starlette 0.52.1 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+
+
+
+# bitsandbytes在MOOPASS的rocm下的安装
+git clone --recurse-submodules https://github.com/bitsandbytes-foundation/bitsandbytes.git
+cd bitsandbytes
+
+# 清理之前的构建（如果有）
+rm -rf build
+
+# 配置 CMake
+# COMPUTE_BACKEND=hip 是关键，告诉编译器使用 HIP 后端
+# BNB_ROCM_ARCH 指定你的显卡架构
+
+cmake -DCOMPUTE_BACKEND=hip -DBNB_ROCM_ARCH="gfx928" -S .
+#通过rocminfo | grep "Name"来查看gfx928
+
+# 编译
+make -j$(nproc)
+
+# 安装
+pip install .

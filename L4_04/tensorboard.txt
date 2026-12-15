@@ -1,0 +1,4 @@
+tensorboard --logdir=./logs --port=7006 --bind_all
+
+
+http://223.113.240.48:xxxxxx

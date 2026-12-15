@@ -1,0 +1,9 @@
+
+
+# Huggingface, 2026-12-11
+https://huggingface.co/learn/llm-course/chapter1/1
+
+# Kaggle, 2026-12-11
+https://www.kaggle.com/learn
+
+

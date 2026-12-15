@@ -1,0 +1,1 @@
+pip install optimum-intel==1.25.2 neural-compressor auto_gptq sacrebleu rouge_score

@@ -1,0 +1,25 @@
+
+
+pip install modelscope
+
+modelscope download --model qwen/Qwen1.5-1.8B --local_dir ./models/Qwen1.5-1.8B
+modelscope download --model qwen/Qwen1.5-1.8B-Chat --local_dir ./models/Qwen1.5-1.8B-Chat
+modelscope download --model qwen/Qwen2.5-7B-Instruct --local_dir ./models/Qwen2.5-7B-Instruct
+
+
+pip install torch transformers datasets peft accelerate 
+
+pip install wandb
+
+
+export HF_ENDPOINT=https://hf-mirror.com
+
+
+git clone --recurse-submodules https://github.com/bitsandbytes-foundation/bitsandbytes.git
+cd bitsandbytes
+cmake -DCOMPUTE_BACKEND=hip -DBNB_ROCM_ARCH="gfx928" -S .
+make -j$(nproc)
+pip install .
+
+
+http://10.8.160.3:30439

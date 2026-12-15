@@ -1,0 +1,17 @@
+载入大模型
+
+pip install vllm
+
+python -m vllm.entrypoints.openai.api_server \
+ --model ../models/Qwen1.5-1.8B \
+ --served-model-name Qwen1.5-1.8B \
+ --port 8000
+
+pip install -U huggingface_hub
+export HF_ENDPOINT="https://hf-mirror.com"
+模型下载：huggingface-cli download Qwen/Qwen1.5-1.8B --local-dir Qwen1.5-1.8B
+
+调用大模型
+
+python vllm_request_compeletion.py
+
